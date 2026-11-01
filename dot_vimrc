@@ -1,0 +1,15 @@
+" Never show tabline, and show tabpanel only at 2+ tabs
+set showtabline=0
+set showtabpanel=1
+
+" Show tab panel on the left, with 30 columns and a vertical separator
+set tabpanelopt=vert,align:left,columns:30
+
+" Use double-line unicode box drawing character as tab panel separator
+set fillchars+=tpl_vert:║
+
+" Set nicer tab panel styling
+highlight VertSplit cterm=NONE ctermfg=darkgrey ctermbg=black
+highlight TabPanelFill cterm=NONE ctermfg=white ctermbg=black
+highlight TabPanel term=NONE cterm=NONE ctermfg=white ctermbg=black
+highlight TabPanelSel term=bold cterm=bold ctermfg=white ctermbg=darkgrey
