@@ -2,6 +2,10 @@
 set showtabline=0
 set showtabpanel=1
 
+" Allow up to 30 tabs, as the tab panel at my typical terminal size can fit at
+" least that many
+set tabpagemax=30
+
 " Show tab panel on the left, with 30 columns and a vertical separator
 set tabpanelopt=vert,align:left,columns:30
 
