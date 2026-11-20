@@ -17,3 +17,7 @@ highlight VertSplit cterm=NONE ctermfg=darkgrey ctermbg=black
 highlight TabPanelFill cterm=NONE ctermfg=white ctermbg=black
 highlight TabPanel term=NONE cterm=NONE ctermfg=white ctermbg=black
 highlight TabPanelSel term=bold cterm=bold ctermfg=white ctermbg=darkgrey
+
+" Display certain non-printing characters
+set list
+set listchars=tab:⇥\ ,trail:␠,nbsp:⎵
