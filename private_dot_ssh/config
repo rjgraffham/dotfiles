@@ -1,0 +1,7 @@
+Host	deck deck.raven-ghost.ts.net
+	Hostname	deck.raven-ghost.ts.net
+	User		deck
+
+Host	rpi4 rpi4.raven-ghost.ts.net
+	Hostname	rpi4.raven-ghost.ts.net
+	User		rj
