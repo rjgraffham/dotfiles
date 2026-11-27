@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+NAMESPACE=${1:-default}
+
+NOT_FIRST_RESULT=
+
+for resource in $(kubectl api-resources --namespaced=true | awk '!/^NAME\s/ { print $1 }') ; do
+	results="$(kubectl get -n $NAMESPACE $resource --ignore-not-found 2>&1)"
+
+	if [[ -n $results ]] && [[ ! "$results" = *"(MethodNotAllowed)"* ]] ; then
+		if [[ -n $NOT_FIRST_RESULT ]] ; then
+			echo
+			echo
+		else
+			NOT_FIRST_RESULT=yes
+		fi
+
+		echo $resource
+		echo $resource | sed 's_._=_g'
+		echo "$results"
+	fi
+done
