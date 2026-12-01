@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-NAMESPACE=${1:-default}
+NAMESPACE=${1:-"-A"}
 
 PRINTED_FIRST_RESULT=
 
