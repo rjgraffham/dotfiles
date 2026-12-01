@@ -2,22 +2,89 @@
 
 NAMESPACE=${1:-default}
 
-NOT_FIRST_RESULT=
+PRINTED_FIRST_RESULT=
 
-for resource in $(kubectl api-resources --namespaced=true | awk '!/^NAME\s/ { print $1 }') ; do
+# This hardcodes a list of resources that we don't want to list, for the following reasons:
+# - endpoints: deprecated by endpointslices.discovery.k8s.io
+# - events.events.k8s.io: events are ephemeral, not a permanent part of the system
+# - events: old version of events, same reason as above
+# - controllerrevisions.apps: k8s plumbing
+# - leases.coordination.k8s.io: k8s plumbing
+# - certificaterequests.cert-manager.io: ephemeral, created by cert-manager based on certificates
+resource_types=$(kubectl api-resources --namespaced=true -o json \
+	| jq -r '
+			.resources
+			| map(select(any(.verbs[] == "get"; .)))
+			| map(if .group != null then "\(.name).\(.group)" else .name end)
+			| .[]
+		' \
+	| awk '!/^NAME\s/ { print $1 }' \
+	| grep -v '^endpoints$' \
+	| grep -v '^events\.events\.k8s\.io$' \
+	| grep -v '^events$' \
+	| grep -v '^controllerrevisions\.apps$' \
+	| grep -v '^leases\.coordination\.k8s\.io$' \
+	| grep -v '^certificaterequests\.cert-manager\.io$' \
+	| sort -u )
+
+for resource in $resource_types ; do
 	if [[ "$NAMESPACE" = "-A" ]]; then
 		results="$(kubectl get -A $resource --ignore-not-found 2>&1)"
 	else
 		results="$(kubectl get -n $NAMESPACE $resource --ignore-not-found 2>&1)"
 	fi
 
-	if [[ -n $results ]] && [[ ! "$results" = *"(MethodNotAllowed)"* ]] ; then
-		if [[ -n $NOT_FIRST_RESULT ]] ; then
+	if [[ -n $results ]] ; then
+		if [[ -n $PRINTED_FIRST_RESULT ]] ; then
 			echo
 			echo
-		else
-			NOT_FIRST_RESULT=yes
+		elif [[ $NAMESPACE == "-A" ]] ; then  # we're going to print non-namespaced resources too so we have a header
+			echo NAMESPACED RESOURCES
+			echo ====================
+			echo
 		fi
+		PRINTED_FIRST_RESULT=yes
+
+		echo $resource
+		echo $resource | sed 's_._=_g'
+		echo "$results"
+	fi
+done
+
+# we're done if we're not listing non-namespaced resources
+if [[ $NAMESPACE != "-A" ]]; then
+	exit
+fi
+
+# otherwise, reset the first result variable and begin gathering the list
+PRINTED_FIRST_RESULT=
+
+# Unlike namespaced, we currently have no omitted resource types.
+resource_types=$(kubectl api-resources --namespaced=false -o json \
+	| jq -r '
+			.resources
+			| map(select(any(.verbs[] == "get"; .)))
+			| map(if .group != null then "\(.name).\(.group)" else .name end)
+			| .[]
+		' \
+	| awk '!/^NAME\s/ { print $1 }' \
+	| sort -u )
+
+for resource in $resource_types ; do
+		results="$(kubectl get $resource --ignore-not-found 2>&1)"
+
+	if [[ -n $results ]] ; then
+		if [[ -n $PRINTED_FIRST_RESULT ]] ; then
+			echo
+			echo
+		else  # there should always be namespaced resources, so we precede this header with a gap
+			echo
+			echo
+			echo NON-NAMESPACED RESOURCES
+			echo ========================
+			echo
+		fi
+		PRINTED_FIRST_RESULT=yes
 
 		echo $resource
 		echo $resource | sed 's_._=_g'
