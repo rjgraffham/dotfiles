@@ -5,3 +5,4 @@ Host	deck deck.raven-ghost.ts.net
 Host	rpi4 rpi4.raven-ghost.ts.net
 	Hostname	rpi4.raven-ghost.ts.net
 	User		rj
+	PubkeyAcceptedAlgorithms	+ssh-mldsa44-ed25519
